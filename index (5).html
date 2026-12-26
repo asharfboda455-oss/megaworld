@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega World</title>
+<style>
+html,body{margin:0;height:100%;background:#14101f;color:#fff;font-family:system-ui,sans-serif;color-scheme:dark}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory}
+.post{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.post video,.post img{width:100%;height:100%;object-fit:contain}
+.cap{position:absolute;right:12px;left:100px;bottom:12px;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
+.side{position:absolute;left:8px;bottom:16px;display:flex;flex-direction:column;gap:10px}
+button{font:700 14px system-ui;color:#fff;background:#000a;border:0;border-radius:22px;padding:10px 14px}
+.on,.main{background:#e8336d}
+nav{display:flex;justify-content:space-around;padding:8px}
+dialog{width:min(88vw,420px);border:0;border-radius:16px;background:#221c33;color:#fff}
+input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size:16px;background:#fff;color:#111}
+#list{max-height:40vh;overflow:auto;overflow-wrap:anywhere}
+#feed{scrollbar-width:none;overscroll-behavior:contain;background:#000}
+body{background:#000;height:100dvh}
+.post video{object-fit:cover}
+.side{left:8px;bottom:20px;gap:14px;align-items:center}
+.side button{width:54px;height:54px;padding:0;border-radius:50%;white-space:pre-line;font-size:13px;background:#0006;transition:transform .15s}
+.side button:active{transform:scale(1.25)}
+.side .on{background:#0006;color:#ff2d55}
+.cap{left:76px}
+nav{background:#000;align-items:center}
+nav button{background:none}
+nav #add{background:#fff;color:#000;border-radius:10px;box-shadow:-4px 0 #25f4ee,4px 0 #fe2c55;padding:6px 16px;font-size:18px}
+#sound{position:fixed;top:12px;left:12px;z-index:2}
+.heart{position:absolute;font-size:110px;pointer-events:none;animation:pop .7s forwards}
+@keyframes pop{0%{transform:scale(.3)}40%{transform:scale(1.2)}100%{transform:translateY(-90px);opacity:0}}
+#find{position:fixed;top:12px;right:12px;z-index:2;font-size:20px}
+.bar{position:absolute;bottom:0;right:0;height:3px;background:#fff;z-index:1}
+#emo button{background:none;font-size:22px;padding:6px}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px}
+header b{font-size:19px;font-style:italic;background:linear-gradient(90deg,#25f4ee,#b44cff,#fe2c9a);-webkit-background-clip:text;color:transparent}
+#find{position:static;font-size:13px;background:#222;padding:9px 18px}
+#tabs{display:flex;gap:4px;overflow-x:auto;flex:none;padding:0 6px 6px}
+#tabs button{background:none;white-space:nowrap}
+#tabs .on{background:#222;border-bottom:3px solid #fe2c55}
+#row{flex:1;min-height:0;display:flex;gap:6px;padding:0 6px}
+#feed{border-radius:14px}
+#cats{width:74px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+#cats button{flex:1 0 62px;border-radius:14px;padding:4px;font-size:11px;white-space:pre-line;background:linear-gradient(160deg,var(--c),#111);border:1px solid var(--c)}
+#sound{position:absolute;top:100px;left:12px}
+#add{border-radius:50%!important;width:52px;height:52px}
+nav button{font-size:12px}
+.ava,.side .ava{width:54px;height:54px;flex:none;border-radius:50%;border:2px solid #fff;background:#333 center/cover;display:flex;align-items:center;justify-content:center;padding:0}
+#sound{top:110px;left:14px;font-size:13px}
+#page{width:100vw;max-width:480px;height:100dvh;max-height:100dvh;box-sizing:border-box;border-radius:0;background:#000}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:10px 0}
+#grid>*{width:100%;aspect-ratio:3/4;object-fit:cover;background:#222}
+#own[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><b>👑 MEGA WORLD</b><button id="find">🔍 ابحث هنا...</button></header>
+<div id="tabs"></div>
+<div id="row"><aside id="cats"></aside>
+
+<main id="feed"></main></div>
+<nav><button id="home">🏠<br>الرئيسية</button><button id="add" class="main">+</button><button id="myposts">🎬<br>منشوراتي</button><button id="me">👤<br>حسابي</button></nav>
+
+<dialog id="auth">
+  <input id="name" placeholder="اسم المستخدم (للحساب الجديد)" maxlength="30">
+  <input id="email" type="email" placeholder="الإيميل" dir="ltr">
+  <input id="pass" type="password" placeholder="كلمة السر (8 على الأقل)" dir="ltr">
+  <label><input id="age" type="checkbox" style="width:auto"> عمري 13 سنة أو أكتر</label><br>
+  <button id="login" class="main">دخول</button> <button id="signup">حساب جديد</button> <button data-close>إغلاق</button>
+</dialog>
+<dialog id="upload">
+  <button id="cam" class="main">📸 كاميرا Mega World</button><br>
+  <button id="front">🤳 أمامية</button> <button id="back">📷 خلفية</button> <button id="video">🎥 فيديو</button> <button id="gallery">🖼 المعرض</button>
+  <input id="file" type="file" hidden>
+  <p id="picked"></p><img id="prev" alt="" hidden style="max-width:100%;max-height:30vh">
+  <select id="filter" style="width:100%;padding:10px"></select>
+  <input id="stamp" placeholder="اكتب أو حط إيموجي على الصورة 😂" maxlength="30">
+  <select id="cat" style="width:100%;padding:10px"><option value="">بدون قسم</option></select>
+  <input id="caption" placeholder="اكتب وصف" maxlength="300">
+  <button id="publish" class="main">انشر</button> <button data-close>إغلاق</button>
+</dialog>
+<dialog id="page">
+  <div id="pic" class="ava" style="width:96px;height:96px;margin:auto;font-size:48px"></div>
+  <h3 id="pname" style="text-align:center"></h3><p id="stats" style="text-align:center"></p>
+  <div id="own"><button id="chpic">📷 تغيير الصورة</button> <button id="out">خروج</button><input id="picfile" type="file" accept="image/*" hidden>
+  <input id="uname" placeholder="اسمك" maxlength="30"><button id="savename" class="main">حفظ الاسم</button></div>
+  <div id="grid"></div><button data-close>إغلاق</button>
+</dialog>
+<dialog id="talk">
+  <div id="list"></div>
+  <div id="emo"></div>
+  <input id="text" placeholder="اكتب تعليق" maxlength="200">
+  <button id="send" class="main">إرسال</button> <button data-close>إغلاق</button>
+</dialog>
+
+<dialog id="search">
+  <input id="q" placeholder="ابحث بالوصف أو اسم المستخدم">
+  <button id="go" class="main">بحث</button> <button data-close>إغلاق</button>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://ykjkfapkdwgqrjojwxjv.supabase.co','sb_publishable_UeBdE4I75R_8q07ODcT_PA_5rpAZDki');
+const $=id=>document.getElementById(id), feed=$('feed');
+let user=null, current=null, muted=false, unlocked=false;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+const fail=e=>{if(e)alert('حصل خطأ: '+e.message);return !!e};
+const need=()=>{if(!user)$('auth').showModal();return !!user};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(v){
+    if(v.dataset.src){if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src}else if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();return}}if(e.isIntersecting){v.muted=muted;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else v.pause()}}),{root:feed,threshold:.6});
+
+let seq=0;
+const QUERIES={'':['funny','cat','dog','baby','animals','sport','food','travel','car','sea','nature','city','dance','bird','horse','football','cooking','space','flowers','rain','snow','people'],'#ألعاب':['gaming'],'#مذاكرة':['study'],'#أفلام':['cinematic'],'#موسيقى':['music'],'#صور':['nature'],'#تصميم':['art'],'#أدوات':['tools']};
+let st=null;
+function explore(n,tag){st={n,tag,i:0,busy:false,ids:new Set()};more()}
+async function more(){
+  const t=st;if(!t||t.busy||t.n!==seq)return;
+  const qs=QUERIES[t.tag], page=Math.floor(t.i/qs.length)+1;if(page>10)return;
+  const q=qs[t.i%qs.length], key='px3'+q+page;t.busy=true;
+  try{
+    let list=null;
+    try{const c=JSON.parse(localStorage.getItem(key));if(c&&Date.now()-c.t<864e5)list=c.list}catch(e){}
+    if(!list){
+      const res=await fetch('https://pixabay.com/api/videos/?key=59403625-fbf19546bcc1c43db6e4f91bc&safesearch=true&per_page=50&page='+page+'&q='+q);
+      if(res.status===429)throw new Error('طلبات كتير، استنى دقيقة');
+      list=res.ok?(await res.json()).hits.map(h=>{const v=h.videos.small.url?h.videos.small:h.videos.tiny;return {id:h.id,url:v.url,poster:v.thumbnail,user:h.user,page:h.pageURL}}):[];
+      try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}
+    }
+    if(t.n!==seq)return;
+    t.i++;
+    for(const x of list.sort(()=>Math.random()-.5)){
+      if(t.ids.has(x.id))continue;t.ids.add(x.id);
+      const sec=el('section','post'), v=el('video'), side=el('div','side'), share=el('button','','↗\nشير'), link=el('a','cap','فيديو من Pixabay • '+x.user);
+    v.dataset.src=x.url;v.poster=x.poster||'';v.muted=muted;v.loop=true;v.playsInline=true;
+    link.href=x.page;link.target='_blank';link.rel='noopener';link.style.color='#fff';
+    share.onclick=async()=>{try{if(navigator.share)await navigator.share({url:x.page});else prompt('انسخ الرابط',x.page)}catch(e){}};
+    sec.onclick=e=>{if(!e.target.closest('button,a')){if(v.paused)v.play().catch(()=>{});else v.pause()}};
+    side.append(share);sec.append(v,link,side);feed.append(sec);seen.observe(sec);
+    }
+  }catch(e){if(t.n===seq)feed.append(el('section','post','الفيديوهات ما حمّلتش: '+e.message));return}
+  finally{t.busy=false}
+}
+feed.addEventListener('scroll',()=>{if(feed.scrollTop+feed.clientHeight*4>feed.scrollHeight)more()},{passive:true});
+async function load(q='',mine=false){
+  const n=++seq;
+  let query= db.from('posts').select('*, profiles!user_id(*), likes(user_id), comments(count)').order('created_at',{ascending:false}).limit(q?500:30);
+  if(mine)query=query.eq('user_id',mine===true?user.id:mine);
+  const {data,error}=await query;
+  if(n!==seq||fail(error))return;
+  st=null;seen.disconnect();feed.replaceChildren();
+  const found=q?data.filter(x=>((x.caption||'')+' '+x.profiles.username).toLowerCase().includes(q.toLowerCase())).slice(0,30):data;
+  if(!found.length&&(mine||(q&&!QUERIES[q])))feed.append(el('section','post',q?'مفيش نتايج':'لسه مفيش منشورات، انشر أول واحد!'));
+  found.forEach(render);
+  if(!mine&&QUERIES[q])explore(n,q);
+}
+function render(post){
+  const url=db.storage.from('media').getPublicUrl(post.media_path).data.publicUrl;
+  const isVideo=/\.(mp4|webm|mov)$/i.test(post.media_path);
+  const s=el('section','post'), m=el(isVideo?'video':'img'), side=el('div','side');
+  m.src=url;if(isVideo){m.muted=muted;m.loop=true;m.playsInline=true;m.preload='metadata'}
+  let liked=!!user&&post.likes.some(l=>l.user_id===user.id), count=post.likes.length, busy=false, last=0;
+  const like=el('button'), com=el('button','','💬\n'+post.comments[0].count), share=el('button','','↗\nشير');
+  const draw=()=>{like.textContent='♥\n'+count;like.className=liked?'on':''};
+  async function toggle(){
+    if(!need()||busy)return;busy=true;
+    const {error}=liked?await db.from('likes').delete().match({post_id:post.id,user_id:user.id}):await db.from('likes').insert({post_id:post.id});
+    if(!fail(error)){liked=!liked;count+=liked?1:-1;draw()}
+    busy=false;
+  }
+  like.onclick=toggle;
+  com.onclick=()=>{current={id:post.id,btn:com};showComments();$('talk').showModal()};
+  share.onclick=async()=>{
+    try{if(navigator.share)await navigator.share({title:'Mega World',url});else{await navigator.clipboard.writeText(url);alert('تم نسخ الرابط')}}
+    catch(e){if(e.name!=='AbortError')prompt('انسخ الرابط',url)}
+  };
+  const who=el('button','ava');avatar(who,post.profiles.avatar_path);who.onclick=()=>openPage(post.user_id);
+  side.append(who,like,com,share);
+  if(user&&user.id===post.user_id){
+    const del=el('button','','🗑\nحذف');
+    del.onclick=async()=>{
+      if(!confirm('تحذف المنشور؟'))return;
+      if(fail((await db.storage.from('media').remove([post.media_path])).error))return;
+      if(!fail((await db.from('posts').delete().eq('id',post.id)).error))load();
+    };
+    side.append(del);
+  }else{
+    const rep=el('button','','⚑\nإبلاغ');
+    rep.onclick=async()=>{if(!need())return;if(!fail((await db.from('reports').insert({post_id:post.id})).error)){rep.textContent='تم الإبلاغ';rep.disabled=true}};
+    side.append(rep);
+  }
+  s.onclick=e=>{
+    if(e.target.closest('button'))return;
+    if(e.timeStamp-last<300){if(!liked)toggle();const h=el('div','heart','❤️');s.append(h);setTimeout(()=>h.remove(),700);last=0}else last=e.timeStamp;
+    if(isVideo){if(m.paused)m.play();else m.pause()}
+  };
+  if(isVideo){const bar=el('div','bar');s.append(bar);m.ontimeupdate=()=>bar.style.width=(m.currentTime/m.duration*100||0)+'%'}
+  draw();s.append(m,el('div','cap','@'+post.profiles.username+'  '+(post.caption||'')),side);feed.append(s);seen.observe(s);
+}
+async function showComments(){
+  $('list').replaceChildren();
+  const id=current.id;
+  const {data,error}=await db.from('comments').select('body, profiles!user_id(username)').eq('post_id',id).order('created_at');
+  if(fail(error)||id!==current.id)return;
+  $('list').replaceChildren(...data.map(c=>el('p','',c.profiles.username+': '+c.body)));
+  current.btn.textContent='💬\n'+data.length;
+}
+$('send').onclick=async()=>{
+  const body=$('text').value.trim();if(!body||!need())return;
+  if(!fail((await db.from('comments').insert({post_id:current.id,body})).error)){$('text').value='';showComments()}
+};
+$('signup').onclick=async()=>{
+  const name=$('name').value.trim(), email=$('email').value.trim(), password=$('pass').value;
+  if(!name||password.length<8||!$('age').checked)return alert('اكتب الاسم وكلمة سر 8 على الأقل، وأكد السن');
+  const {data,error}=await db.auth.signUp({email,password});
+  if(fail(error))return;
+  if(!data.session)return alert('أكد الإيميل الأول وبعدين ادخل');
+  fail((await db.from('profiles').update({username:name}).eq('id',data.user.id)).error);
+  $('auth').close();load();
+};
+$('login').onclick=async()=>{
+  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(!fail(error))$('auth').close();
+};
+const media=path=>db.storage.from('media').getPublicUrl(path).data.publicUrl;
+function avatar(node,path){node.style.backgroundImage=path?'url("'+media(path)+'")':'';node.textContent=path?'':'👤'}
+let pageUser=null, oldPic=null;
+async function openPage(uid){
+  const [a,b]=await Promise.all([db.from('profiles').select('*').eq('id',uid).single(),db.from('posts').select('media_path, likes(user_id)').eq('user_id',uid).order('created_at',{ascending:false})]);
+  if(fail(a.error)||fail(b.error))return;
+  pageUser=uid;oldPic=a.data.avatar_path;
+  const own=!!user&&user.id===uid;
+  avatar($('pic'),a.data.avatar_path);$('pname').textContent='@'+a.data.username;$('uname').value=a.data.username;$('own').hidden=!own;
+  $('stats').textContent=b.data.length+' منشور  •  '+b.data.reduce((n,x)=>n+x.likes.length,0)+' لايك';
+  $('grid').replaceChildren(...b.data.map(x=>{
+    const video=/\.(mp4|webm|mov)$/i.test(x.media_path), t=el(video?'video':'img');
+    t.src=media(x.media_path)+(video?'#t=0.1':'');if(video){t.muted=true;t.preload='metadata'}
+    t.onclick=()=>{$('page').close();markTab(null);load('',uid)};return t;
+  }));
+  if(!$('page').open)$('page').showModal();
+}
+$('me').onclick=()=>{if(need())openPage(user.id)};
+$('savename').onclick=async()=>{
+  const username=$('uname').value.trim();if(!username)return;
+  if(!fail((await db.from('profiles').update({username}).eq('id',user.id)).error)){openPage(user.id);load()}
+};
+$('chpic').onclick=()=>$('picfile').click();
+$('picfile').onchange=async()=>{
+  const f=$('picfile').files[0];if(!f)return;
+  const bmp=await createImageBitmap(f), side=Math.min(bmp.width,bmp.height), c=el('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,256,256);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)), path=user.id+'/avatar-'+Date.now()+'.jpg';
+  if(fail((await db.storage.from('media').upload(path,blob,{contentType:'image/jpeg'})).error))return;
+  if(fail((await db.from('profiles').update({avatar_path:path}).eq('id',user.id)).error))return;
+  if(oldPic)await db.storage.from('media').remove([oldPic]);
+  $('picfile').value='';openPage(user.id);load();
+};
+$('out').onclick=async()=>{$('page').close();await db.auth.signOut()};
+const pick=(accept,cam)=>{const i=$('file');i.value='';i.accept=accept;if(cam)i.setAttribute('capture',cam);else i.removeAttribute('capture');i.click()};
+$('front').onclick=()=>pick('image/*','user');
+$('back').onclick=()=>pick('image/*','environment');
+$('video').onclick=()=>pick('video/*','environment');
+$('gallery').onclick=()=>pick('image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime');
+const filters={'بدون فلتر':'none','أبيض وأسود':'grayscale(1)','قديم':'sepia(.8)','زاهي':'saturate(1.8)','دافئ':'sepia(.3) saturate(1.4)','بارد':'hue-rotate(20deg) saturate(1.1)','منور':'brightness(1.25)','غامق':'brightness(.75) contrast(1.2)','تباين':'contrast(1.5)','باهت':'contrast(.8) brightness(1.1) saturate(.7)','خيالي':'hue-rotate(120deg)','عكسي':'invert(1)'};
+for(const [name,v] of Object.entries(filters)){const o=el('option','',name);o.value=v;$('filter').append(o)}
+const preview=()=>{const f=$('file').files[0], img=$('prev');img.hidden=!f||!f.type.startsWith('image/');if(!img.hidden)img.src=URL.createObjectURL(f);img.style.filter=$('filter').value;$('picked').textContent=f?'تم اختيار: '+f.name:''};
+$('file').onchange=$('filter').onchange=preview;
+async function applyFilter(f){
+  const bmp=await createImageBitmap(f), k=Math.min(1,1600/Math.max(bmp.width,bmp.height)), c=el('canvas');
+  c.width=bmp.width*k;c.height=bmp.height*k;
+  const x=c.getContext('2d');x.filter=$('filter').value;x.drawImage(bmp,0,0,c.width,c.height);
+  const t=$('stamp').value.trim();
+  if(t){x.filter='none';x.font='bold '+Math.round(c.width/12)+'px system-ui';x.textAlign='center';x.direction='rtl';x.lineWidth=c.width/90;x.strokeStyle='#000';x.fillStyle='#fff';x.strokeText(t,c.width/2,c.height*.8,c.width*.94);x.fillText(t,c.width/2,c.height*.8,c.width*.94)}
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+}
+const cats=[['🎮','ألعاب','#a22ee0'],['🎓','مذاكرة','#1976e8'],['🎬','أفلام','#d91f3c'],['🎵','موسيقى','#d9219b'],['🖼','صور','#1c9c46'],['🎨','تصميم','#e07b12'],['🛠','أدوات','#0f9aa8']];
+const markTab=tag=>document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.tag===tag?'on':'');
+const openCat=tag=>{markTab(tag);load(tag)};
+for(const [icon,name,color] of [['✨','لك',''],...cats]){
+  const tag=color?'#'+name:'', t=el('button','',name);t.dataset.tag=tag;t.onclick=()=>openCat(tag);$('tabs').append(t);
+  if(!color)continue;
+  const c=el('button','',icon+'\n'+name);c.style.setProperty('--c',color);c.onclick=()=>openCat(tag);$('cats').append(c);
+  const o=el('option','',name);o.value=tag;$('cat').append(o);
+}
+markTab('');
+$('myposts').onclick=()=>{if(need()){markTab(null);load('',true)}};
+['😂','😍','🔥','👏','😮','😢','❤️'].forEach(e=>{const b=el('button','',e);b.onclick=()=>$('text').value+=e;$('emo').append(b)});
+let stream=null, facing='user', recorder=null;
+const src=el('video');src.muted=true;src.playsInline=true;
+const view=$('view'), vx=view.getContext('2d');
+$('live').innerHTML=$('filter').innerHTML;
+const stopCam=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+function frame(){
+  if(!stream)return;
+  if(src.videoWidth){
+    const k=Math.min(1,720/src.videoWidth), w=Math.round(src.videoWidth*k), h=Math.round(src.videoHeight*k);
+    if(view.width!==w||view.height!==h){view.width=w;view.height=h}
+    vx.filter=$('live').value;vx.drawImage(src,0,0,w,h);
+  }
+  requestAnimationFrame(frame);
+}
+async function openCam(){
+  stopCam();
+  if(!navigator.mediaDevices)return alert('الكاميرا محتاجة تفتح التطبيق من Acode أو من رابط https');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
+    if(!$('camera').open){stopCam();return}
+    src.srcObject=stream;await src.play();frame();
+  }catch(e){alert('ما قدرتش أفتح الكاميرا، اسمح بالإذن. '+e.message)}
+}
+function use(blob,type,ext){
+  const dt=new DataTransfer();dt.items.add(new File([blob],'lamha.'+ext,{type}));
+  $('file').files=dt.files;$('filter').value='none';preview();$('camera').close();
+}
+$('cam').onclick=()=>{$('camera').showModal();openCam()};
+$('flip').onclick=()=>{if(recorder)return;facing=facing==='user'?'environment':'user';openCam()};
+$('snap').onclick=()=>{if(stream&&!recorder)view.toBlob(b=>use(b,'image/jpeg','jpg'),'image/jpeg',.9)};
+$('rec').onclick=()=>{
+  if(recorder){recorder.stop();return}
+  if(!stream)return;
+  const out=view.captureStream(30);stream.getAudioTracks().forEach(t=>out.addTrack(t));
+  const mime=MediaRecorder.isTypeSupported('video/webm')?'video/webm':'video/mp4', parts=[];
+  const rec=recorder=new MediaRecorder(out,{mimeType:mime,videoBitsPerSecond:2500000});
+  const timer=setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},60000);
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{clearTimeout(timer);recorder=null;$('rec').textContent='⏺ تسجيل';if($('camera').open)use(new Blob(parts),mime,mime.slice(6))};
+  rec.start();$('rec').textContent='⏹ إيقاف';
+};
+$('camera').onclose=()=>{if(recorder)recorder.stop();stopCam()};
+document.addEventListener('click',e=>{
+  if(unlocked)return;unlocked=true;
+  const post=e.target.closest('.post'), v=post&&post.querySelector('video'), quiet=v&&v.muted;
+  feed.querySelectorAll('video').forEach(x=>x.muted=false);
+  if(quiet&&!e.target.closest('button,a')){e.stopPropagation();v.play().catch(()=>{})}
+},true);
+$('home').onclick=()=>openCat('');
+$('find').onclick=()=>$('search').showModal();
+$('go').onclick=()=>{$('search').close();load($('q').value.trim())};
+$('add').onclick=()=>{if(need())$('upload').showModal()};
+$('publish').onclick=async()=>{
+  let f=$('file').files[0];if(!f||!need())return;
+  if(f.size>50*1024*1024)return alert('الملف أكبر من 50 ميجا');
+  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[f.type];
+  if(!ext)return alert('نوع الملف مش مدعوم');
+  if(ext!=='mp4'&&ext!=='webm'&&ext!=='mov'&&($('filter').value!=='none'||$('stamp').value.trim()))f=await applyFilter(f);
+  const path=user.id+'/'+Date.now()+'.'+(f.type==='image/jpeg'?'jpg':ext), btn=$('publish');
+  btn.disabled=true;btn.textContent='جاري الرفع...';
+  let {error}=await db.storage.from('media').upload(path,f,{contentType:f.type});
+  if(!error)({error}=await db.from('posts').insert({media_path:path,caption:($('caption').value.trim()+' '+$('cat').value).trim().slice(0,300)}));
+  btn.disabled=false;btn.textContent='انشر';
+  if(!fail(error)){$('file').value='';preview();$('caption').value='';$('stamp').value='';$('upload').close();load()}
+};
+db.auth.onAuthStateChange((event,session)=>{user=session?session.user:null;setTimeout(load,0)});
+</script>
+</body>
+</html>
